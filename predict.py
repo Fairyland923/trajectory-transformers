@@ -13,6 +13,11 @@ import json
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
+
+# 设置中文字体，解决 matplotlib 警告和中文乱码
+plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Arial Unicode MS']
+plt.rcParams['axes.unicode_minus'] = False
+
 from torch.utils.data import DataLoader
 
 from model import TrajectoryTransformerConfig, TrajectoryTransformerModel
