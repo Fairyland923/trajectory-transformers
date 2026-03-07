@@ -24,7 +24,7 @@ pip install -r requirements.txt
 ```bash
 python data_processing.py
 ```
-> 读取CSV → 按船只UID分组 → 时间排序 → 归一化 → 滑动窗口(60+10) → 划分train/val/test → 保存为.pt
+> 读取CSV → 按船只UID分组 → 时间排序 → 按时间间隔分割连续片段 → 滑动窗口(60+10) → 相对偏移(零点化) → Z-score归一化 → 划分train/val/test → 保存为.pt
 
 ### Step 3: 训练模型
 ```bash
@@ -43,14 +43,15 @@ python predict.py
 ## 模型架构
 
 ```
-输入 (batch, 60, 2) [经度, 纬度]
+输入 (batch, 60, 2) [归一化偏移量 Δ经度, Δ纬度]
     ↓ Linear(2 → 64)
     ↓ 正弦位置编码
     ↓ TransformerEncoder × 3层 (d_model=64, nhead=4)
     ↓ 平均池化 → (batch, 64)
     ↓ MLP → (batch, 10×2)
     ↓ Reshape
-输出 (batch, 10, 2) [预测经纬度]
+输出 (batch, 10, 2) [归一化偏移量 Δ经度, Δ纬度]
+还原: 反Z-score → 加回参考原点 → 绝对经纬度
 ```
 
 ## 关键超参数 (在 [train.py](file:///c:/Users/fairyland/Desktop/trajectory-transformers/train.py) 顶部修改)
